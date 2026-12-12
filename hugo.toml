@@ -26,11 +26,11 @@ taxonomy = ["HTML"]
 term = ["HTML"]
 
 [[menus.main]]
-name = 'Writing'
-url = '/posts/'
-weight = 5
-
-[[menus.main]]
 name = 'Now'
 url = '/now/'
 weight = 8
+
+[[menus.main]]
+name = 'Reading Log'
+url = '/reading/'
+weight = 25
