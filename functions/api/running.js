@@ -36,8 +36,9 @@ export function summarizeRuns(activities, { today, yearStart, weekStart }, basel
   let last = null;
   const counted = new Set();
 
-  for (const { id, type, distance, start_date_local: started } of activities) {
-    if (!RUN_TYPES.has(type?.toLowerCase()) || !Number.isFinite(distance) || distance <= 0 ||
+  for (const activity of activities) {
+    const { id, type, distance, start_date_local: started } = activity ?? {};
+    if (typeof type !== 'string' || !RUN_TYPES.has(type.toLowerCase()) || !Number.isFinite(distance) || distance <= 0 ||
         typeof started !== 'string' || (id && counted.has(id))) continue;
     const day = started.slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) continue;
@@ -54,38 +55,60 @@ export function summarizeRuns(activities, { today, yearStart, weekStart }, basel
   };
 }
 
-export async function onRequestGet({ env }) {
+async function legacyStats(reason) {
+  const headers = { 'Cache-Control': 'no-store' };
   try {
-    if (!env.INTERVALS_API_KEY) {
-      const response = await fetch(LEGACY_URL);
-      if (!response.ok) throw new Error('Existing mileage feed failed');
-      const { ytd, weekly, lastDate, lastMiles } = await response.json();
-      if (ytd == null || weekly == null || !Number.isFinite(Number(ytd)) || !Number.isFinite(Number(weekly))) {
-        throw new Error('Invalid existing mileage feed');
-      }
-      return Response.json({
-        ytd, weekly, lastDate: /^\d{4}-\d{2}-\d{2}$/.test(lastDate) ? lastDate : null, lastMiles, legacy: true
-      }, { headers: { 'Cache-Control': 'public, max-age=300' } });
+    const response = await fetch(LEGACY_URL);
+    if (!response.ok) throw new Error('Existing mileage feed failed');
+    const { ytd, weekly, lastDate, lastMiles } = await response.json();
+    if (ytd == null || weekly == null || !Number.isFinite(Number(ytd)) || !Number.isFinite(Number(weekly))) {
+      throw new Error('Invalid existing mileage feed');
     }
+    return Response.json({
+      ytd, weekly, lastDate: /^\d{4}-\d{2}-\d{2}$/.test(lastDate) ? lastDate : null,
+      lastMiles, legacy: true, reason
+    }, { headers });
+  } catch {
+    return Response.json({ error: 'Running stats unavailable', reason }, { status: 503, headers });
+  }
+}
 
-    const bounds = dateBounds(new Date());
-    const baseline = parseBaseline(env.RUNNING_BASELINE, bounds);
-    const url = new URL('https://intervals.icu/api/v1/athlete/0/activities');
-    url.search = new URLSearchParams({
-      oldest: bounds.oldest,
-      newest: `${bounds.today}T23:59:59`,
-      fields: 'id,type,distance,start_date_local'
-    });
-    const response = await fetch(url, {
-      headers: { Authorization: `Basic ${btoa(`API_KEY:${env.INTERVALS_API_KEY}`)}` }
-    });
-    if (!response.ok) throw new Error('Activity request failed');
-    const activities = await response.json();
-    if (!Array.isArray(activities)) throw new Error('Invalid activity response');
-    return Response.json(summarizeRuns(activities, bounds, baseline), {
-      headers: { 'Cache-Control': 'public, max-age=300' }
+export async function onRequestGet({ env }) {
+  const key = env.INTERVALS_API_KEY?.trim();
+  if (!key) return legacyStats('missing-api-key');
+
+  const bounds = dateBounds(new Date());
+  let baseline;
+  try {
+    baseline = parseBaseline(env.RUNNING_BASELINE, bounds);
+  } catch {
+    return legacyStats('invalid-baseline');
+  }
+
+  const url = new URL('https://intervals.icu/api/v1/athlete/0/activities');
+  url.search = new URLSearchParams({
+    oldest: bounds.oldest,
+    newest: `${bounds.today}T23:59:59`,
+    fields: 'id,type,distance,start_date_local'
+  });
+  let response;
+  try {
+    response = await fetch(url, {
+      headers: { Authorization: `Basic ${btoa(`API_KEY:${key}`)}` }
     });
   } catch {
-    return Response.json({ error: 'Running stats unavailable' }, { status: 503 });
+    return legacyStats('intervals-request-failed');
+  }
+  if (!response.ok) return legacyStats(`intervals-http-${response.status}`);
+
+  try {
+    const activities = await response.json();
+    if (!Array.isArray(activities)) return legacyStats('invalid-activity-response');
+    return Response.json({
+      ...summarizeRuns(activities, bounds, baseline),
+      baselineApplied: baseline !== null
+    }, { headers: { 'Cache-Control': 'public, max-age=300' } });
+  } catch {
+    return legacyStats('invalid-activity-response');
   }
 }
