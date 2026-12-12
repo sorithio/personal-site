@@ -1,29 +1,30 @@
 {{ define "main" }}
-<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 15rem),1fr)); gap:2rem; align-items:start;">
-  <section aria-labelledby="now-heading">
-    <h2 id="now-heading" style="border-bottom:1px solid var(--border); padding-bottom:4px;">
-      <a href="{{ "now/" | relURL }}">Now</a>
-    </h2>
-    <p>July 2026. Focused on poker study, the bathroom remodel, and the sauna solar setup.</p>
+<div class="home-layout">
+  <div>
+    <section aria-labelledby="now-heading">
+      <h2 id="now-heading"><a href="{{ "now/" | relURL }}">Now</a></h2>
+      <time class="home-date" datetime="2026-12">December 2026</time>
+      <p>I’m working on my year in review, wrapping up the bathroom remodel, and figuring out what I want to focus on in 2027.</p>
+    </section>
 
-    <h2 style="border-bottom:1px solid var(--border); padding-bottom:4px; margin-top:1.5rem;">
-      <a href="{{ "reading/" | relURL }}">Reading Log</a>
-    </h2>
-    <p>What I’m reading, with ratings and reviews for finished books.</p>
-  </section>
+    <section aria-labelledby="home-reading-heading">
+      <h2 id="home-reading-heading"><a href="{{ "reading/" | relURL }}">Reading Log</a></h2>
+      <p>What I’m reading, with ratings and reviews for finished books.</p>
+    </section>
+  </div>
 
-  <section aria-labelledby="running-heading" data-running-stats="{{ "api/running" | relURL }}">
-    <h2 id="running-heading" style="border-bottom:1px solid var(--border); padding-bottom:4px;">Running</h2>
+  <aside class="running-sidebar" aria-labelledby="running-heading" data-running-stats="{{ "api/running" | relURL }}">
+    <h2 id="running-heading">Running</h2>
     <p>2026 goal: 1,500 mi</p>
     <div aria-live="polite">
       <p id="running-status">Loading running stats…</p>
       <dl id="running-totals" hidden>
-        <div><dt style="display:inline;">YTD:</dt> <dd id="ytd" style="display:inline;"></dd></div>
-        <div><dt style="display:inline;">This week:</dt> <dd id="weekly" style="display:inline;"></dd></div>
-        <div><dt style="display:inline;">Last run:</dt> <dd id="last-run" style="display:inline;"></dd></div>
+        <div><dt>YTD:</dt> <dd id="ytd"></dd></div>
+        <div><dt>This week:</dt> <dd id="weekly"></dd></div>
+        <div><dt>Last run:</dt> <dd id="last-run"></dd></div>
       </dl>
     </div>
-  </section>
+  </aside>
 </div>
 <script defer src="{{ "js/running.js" | relURL }}"></script>
 {{ end }}

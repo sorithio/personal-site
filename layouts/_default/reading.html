@@ -1,5 +1,4 @@
 {{ define "main" }}
-<style>[data-reading-log] section[hidden] { display: none; }</style>
 <article class="post-single" data-reading-log="{{ "api/books" | relURL }}">
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
@@ -8,11 +7,25 @@
     <p id="reading-status" role="status">Loading the reading log…</p>
     <section aria-labelledby="currently-reading" hidden>
       <h2 id="currently-reading">Currently Reading</h2>
-      <ul id="reading-current"></ul>
+      <div class="reading-table-scroll" role="region" aria-labelledby="currently-reading" tabindex="0">
+        <table class="reading-table" aria-labelledby="currently-reading">
+          <thead>
+            <tr><th scope="col">Title</th><th scope="col">Started</th><th scope="col">Rating</th><th scope="col">Review</th></tr>
+          </thead>
+          <tbody id="reading-current"></tbody>
+        </table>
+      </div>
     </section>
     <section aria-labelledby="finished-reading" hidden>
       <h2 id="finished-reading">Finished</h2>
-      <ul id="reading-finished"></ul>
+      <div class="reading-table-scroll" role="region" aria-labelledby="finished-reading" tabindex="0">
+        <table class="reading-table" aria-labelledby="finished-reading">
+          <thead>
+            <tr><th scope="col">Title</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Rating</th><th scope="col">Review</th></tr>
+          </thead>
+          <tbody id="reading-finished"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 </article>

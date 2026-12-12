@@ -7,38 +7,61 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC'
 });
 
-function formatBookDate(date) {
-  return dateFormat.format(new Date(`${date}T00:00:00Z`));
+function addBookDate(row, date) {
+  const cell = row.insertCell();
+  if (!date) return;
+  const time = document.createElement('time');
+  time.dateTime = date;
+  time.textContent = dateFormat.format(new Date(`${date}T00:00:00Z`));
+  cell.append(time);
 }
 
-function renderBook(book) {
-  const item = document.createElement('li');
-  const title = document.createElement('strong');
-  title.textContent = book.title;
-  item.append(title);
-  if (book.author) item.append(` by ${book.author}`);
-
-  const metadata = [];
-  if (book.finished) metadata.push(`Finished ${formatBookDate(book.finished)}`);
-  else if (book.started) metadata.push(`Started ${formatBookDate(book.started)}`);
-  if (book.rating !== '') metadata.push(`${book.rating}/5`);
-  if (metadata.length) {
-    const line = document.createElement('small');
-    line.textContent = metadata.join(' · ');
-    item.append(document.createElement('br'), line);
+function renderBook(table, book, index, showFinished) {
+  const row = table.insertRow();
+  const title = document.createElement('th');
+  title.scope = 'row';
+  title.className = 'reading-title';
+  const name = document.createElement('strong');
+  name.textContent = book.title;
+  title.append(name);
+  if (book.author) {
+    const author = document.createElement('small');
+    author.className = 'reading-author';
+    author.textContent = book.author;
+    title.append(author);
   }
+  row.append(title);
 
-  if (book.review) {
-    const review = document.createElement('details');
-    const label = document.createElement('summary');
-    label.textContent = 'Review';
-    const body = document.createElement('p');
-    body.style.whiteSpace = 'pre-wrap';
-    body.textContent = book.review;
-    review.append(label, body);
-    item.append(review);
-  }
-  return item;
+  addBookDate(row, book.started);
+  if (showFinished) addBookDate(row, book.finished);
+  row.insertCell().textContent = book.rating ? `${book.rating}/5` : '';
+  const reviewCell = row.insertCell();
+  if (!book.review) return;
+
+  const reviewRow = table.insertRow();
+  reviewRow.id = `${table.id}-review-${index}`;
+  reviewRow.hidden = true;
+  const reviewText = reviewRow.insertCell();
+  reviewText.colSpan = row.cells.length;
+  reviewText.className = 'reading-review';
+  reviewText.textContent = book.review;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'reading-review-button';
+  button.setAttribute('aria-controls', reviewRow.id);
+  const updateReviewButton = () => {
+    const action = reviewRow.hidden ? 'Read review' : 'Hide review';
+    button.textContent = action;
+    button.setAttribute('aria-label', `${action} for ${book.title}`);
+    button.setAttribute('aria-expanded', String(!reviewRow.hidden));
+  };
+  updateReviewButton();
+  button.addEventListener('click', () => {
+    reviewRow.hidden = !reviewRow.hidden;
+    updateReviewButton();
+  });
+  reviewCell.append(button);
 }
 
 fetch(readingLog.dataset.readingLog)
@@ -48,14 +71,13 @@ fetch(readingLog.dataset.readingLog)
     return data;
   })
   .then(({ books }) => {
-    for (const [list, entries] of [
-      [current, books.filter(book => book.started && !book.finished)],
-      [finished, books.filter(book => book.finished)]
+    for (const [table, entries, date] of [
+      [current, books.filter(book => book.started && !book.finished), 'started'],
+      [finished, books.filter(book => book.finished), 'finished']
     ]) {
-      const date = list === current ? 'started' : 'finished';
       entries.sort((a, b) => b[date].localeCompare(a[date]));
-      list.append(...entries.map(renderBook));
-      list.closest('section').hidden = entries.length === 0;
+      entries.forEach((book, index) => renderBook(table, book, index, date === 'finished'));
+      table.closest('section').hidden = entries.length === 0;
     }
     if (current.childElementCount || finished.childElementCount) readingStatus.hidden = true;
     else readingStatus.textContent = 'No books logged yet.';
