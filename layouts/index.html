@@ -1,45 +1,30 @@
-﻿{{ define "main" }}
-<div style="display:flex; gap:2rem; align-items:flex-start;">
+{{ define "main" }}
+<div class="home-layout">
+  <div>
+    <section aria-labelledby="now-heading">
+      <h2 id="now-heading"><a href="{{ "now/" | relURL }}">Now</a></h2>
+      <time class="home-date" datetime="2026-12">December 2026</time>
+      <p>I’m working on my year in review, wrapping up the bathroom remodel, and figuring out what I want to focus on in 2027.</p>
+    </section>
 
-  <div style="flex:2;">
-    <p style="border-bottom:1px solid #000; padding-bottom:4px;"><strong>Writing</strong></p>
-    {{ range where .Site.RegularPages "Section" "posts" }}
-    <div style="margin-bottom:0.5rem;">
-      <a href="{{ .Permalink }}">{{ .Title }}</a>
-      <span style="color:#666; font-size:0.85em; margin-left:0.5rem;">{{ .Date.Format "Jan 2, 2006" }}</span>
-    </div>
-    {{ end }}
+    <section aria-labelledby="home-reading-heading">
+      <h2 id="home-reading-heading"><a href="{{ "reading/" | relURL }}">Reading Log</a></h2>
+      <p>What I’m reading, with ratings and reviews for finished books.</p>
+    </section>
   </div>
 
-  <div style="flex:1.3; font-size:0.9em;">
-
-    <p style="border-bottom:1px solid #000; padding-bottom:4px;"><strong>Now</strong></p>
-    <p>July 2026. Focused on: Poker Study, Bathroom Remodel (getting the electrican in), Sauna Solar Setup (insulation and solar).</p>
-
-    <p style="border-bottom:1px solid #000; padding-bottom:4px; margin-top:1.5rem;"><strong>Currently Reading</strong></p>
-<p><em>Fiction:</em> Master and Commander - Patrick Obrian</p>
-<p><em>Nonfiction:</em> The WEIRDest People in the World - Joseph Henrick, The Course - Ed Miller</p>
-    <p style="font-size:0.85em;">2026 goal: 50 books</p>
-
-    <p style="border-bottom:1px solid #000; padding-bottom:4px; margin-top:1.5rem;"><strong>Running</strong></p>
+  <aside class="running-sidebar" aria-labelledby="running-heading" data-running-stats="{{ "api/running" | relURL }}">
+    <h2 id="running-heading">Running</h2>
     <p>2026 goal: 1,500 mi</p>
-<p>YTD: <span id="ytd">...</span> mi</p>
-<p>This week: <span id="weekly">...</span> mi</p>
-<p>Last run: <span id="lastDate">...</span> — <span id="lastMiles">...</span> mi</p>
-<script>
-fetch("https://intervals-stats.kobelcher1992.workers.dev")
-  .then(r => r.json())
-  .then(d => {
-    document.getElementById("ytd").textContent = d.ytd;
-    document.getElementById("weekly").textContent = d.weekly;
-    document.getElementById("lastDate").textContent = d.lastDate;
-const d2 = new Date(d.lastDate + "T00:00:00");
-document.getElementById("lastDate").textContent = d2.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    document.getElementById("lastMiles").textContent = d.lastMiles;
-  });
-</script>
-
-
-  </div>
+    <div aria-live="polite">
+      <p id="running-status">Loading running stats…</p>
+      <dl id="running-totals" hidden>
+        <div><dt>YTD:</dt> <dd id="ytd"></dd></div>
+        <div><dt>This week:</dt> <dd id="weekly"></dd></div>
+        <div><dt>Last run:</dt> <dd id="last-run"></dd></div>
+      </dl>
+    </div>
+  </aside>
 </div>
+<script defer src="{{ "js/running.js" | relURL }}"></script>
 {{ end }}

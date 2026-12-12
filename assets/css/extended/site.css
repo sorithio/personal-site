@@ -1,0 +1,83 @@
+.home-layout {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (min-width: 700px) {
+    .home-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.55fr);
+    }
+}
+
+.home-layout h2 {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.home-layout section + section {
+    margin-top: 1.5rem;
+}
+
+.home-date {
+    color: var(--secondary);
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.running-sidebar {
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+}
+
+.running-sidebar dt,
+.running-sidebar dd {
+    display: inline;
+}
+
+[data-reading-log] [hidden],
+.running-sidebar [hidden] {
+    display: none;
+}
+
+.reading-table-scroll {
+    overflow-x: auto;
+}
+
+.post-content .reading-table th,
+.post-content .reading-table td {
+    vertical-align: top;
+}
+
+.post-content .reading-table th:first-child {
+    text-align: left;
+}
+
+.post-content .reading-table thead th:not(:first-child),
+.post-content .reading-table td:not(.reading-review) {
+    white-space: nowrap;
+}
+
+.reading-title {
+    min-width: 10rem;
+    font-weight: normal;
+}
+
+.reading-author {
+    display: block;
+    color: var(--secondary);
+}
+
+.reading-review-button {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.post-content .reading-table .reading-review {
+    white-space: pre-wrap;
+    background: var(--entry);
+}
