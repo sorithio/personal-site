@@ -42,9 +42,10 @@ function renderBook(book) {
 }
 
 fetch(readingLog.dataset.readingLog)
-  .then(response => {
-    if (!response.ok) throw new Error('Reading feed unavailable');
-    return response.json();
+  .then(async response => {
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.reason || 'feed-unavailable');
+    return data;
   })
   .then(({ books }) => {
     for (const [list, entries] of [
@@ -59,6 +60,9 @@ fetch(readingLog.dataset.readingLog)
     if (current.childElementCount || finished.childElementCount) readingStatus.hidden = true;
     else readingStatus.textContent = 'No books logged yet.';
   })
-  .catch(() => {
+  .catch(error => {
     readingStatus.textContent = 'The reading log is temporarily unavailable.';
+    if (location.hostname.endsWith('.pages.dev') && /^[a-z-]+(?:-\d{3})?$/.test(error.message)) {
+      readingStatus.append(` (${error.message})`);
+    }
   });
